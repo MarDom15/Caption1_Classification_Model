@@ -12,6 +12,5 @@ dockerfile
 .devcontainer/
 
 # Ignorer les fichiers volumineux inutiles (par exemple les images ou modèles)
-Models/
 prog_images/
 final_model.h5
