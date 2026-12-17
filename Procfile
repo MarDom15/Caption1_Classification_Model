@@ -1,3 +1,1 @@
-
-web: python scripts/apps/apps.py
-
+web: streamlit run apps.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true

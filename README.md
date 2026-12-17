@@ -96,7 +96,7 @@ Neural networks are sensitive to data scales. Normalization accelerates converge
 ---
 
 ## 🏋️‍♂️ **4. Model Training**  
-The model used, **ResNet50**, is a convolutional neural network pretrained on ImageNet. It is fine-tuned to classify skin lesions into 7 categories.  
+The model used, **ResNet50**, is a convolutional neural network pretrained on ImageNet. It is fine-tuned to classify skin lesions into 8 categories.  
 
 ### Training Steps:
 1. Load cleaned and normalized data.  
@@ -129,14 +129,11 @@ Once trained, the model's performance is evaluated on an independent test set.
 3. **F1-score**: Harmonic mean of precision and recall, useful for imbalanced data.  
 4. **Confusion Matrix**: Visualizes classification errors.  
 
-📊 **Results and Confusion Matrix:**  
-![Confusion Matrix](https://github.com/MarDom15/Caption1_Classification_Model/blob/main/prog_images/confusion_matrix.png)  
+📊 **Results:** 80.6 % accuracy on the 2,344 validation images. The same images were used to follow the training, so there is no independent test set yet.
 
-### Theoretical Context:
-Metrics like F1-score are particularly useful in medical contexts where classification errors have critical implications.  
+The data set is imbalanced: 66 % of the images are nevus. A model that always answers "nevus" would already reach 66 %, so the values per class matter more than the accuracy.
 
-- Metrics : Metrics for evaluation:
-  ![Metrics](https://github.com/MarDom15/Caption1_Classification_Model/blob/main/prog_images/Metrics.png)
+The earlier classification report and confusion matrix (47 %) were wrong: the images were shuffled, so predictions and labels did not belong together. The notebook is corrected, but the report has to be computed again with the HAM10000 images.
 
 ### Test whit new image and Grad-CAM :
 Here is the result of our model on a new image, along with the explainability analysis using the Grad-CAM method. This technique allows us to visualize which areas of the image influenced the model's decision. By using Grad-CAM, we generate a heatmap highlighting the important regions of the image that the model focused on for making its prediction. This approach provides a better understanding of the model's decision-making process, making its predictions more transparent and interpretable, which is essential for ensuring the reliability of the model, especially in sensitive applications.  
@@ -154,21 +151,8 @@ Once validated, the model is integrated into a Heroku application for interactiv
 ### 📦 **Creating a Docker Image**  
 Docker is used to ensure application portability. A Docker image contains all necessary dependencies.  
 
-**Dockerfile:**
-```dockerfile
-FROM python:3.9-slim
+The image is built from the file `dockerfile`.
 
-# Install dependencies
-COPY requirements.txt /app/requirements.txt
-RUN pip install -r /app/requirements.txt
-
-# Copy application files
-COPY . /app
-WORKDIR /app
-
-# Command to start the Flask application
-CMD ["python", "apps.py"]
-```
  Add instructions on how to create the Docker image
  
 # Instructions to create the Docker image:
@@ -197,7 +181,14 @@ The Docker image is deployed on a server or cloud platform (AWS, Azure, Google C
 
   ![Apps Test](https://github.com/MarDom15/Caption1_Classification_Model/blob/main/prog_images/test_apps.png)
 
-link for apps in local: http://172.26.144.1:8501
+Start the app locally:
+
+```bash
+pip install -r requirements.txt
+streamlit run apps.py
+```
+
+Run the tests: `pytest tests`
 
 link Heroku : https://dmgskin-7a33fe17e491.herokuapp.com
 
@@ -206,44 +197,8 @@ link Heroku : https://dmgskin-7a33fe17e491.herokuapp.com
 
 ---
 
-## 📈 **7. Monitoring and MLOps**  
-Monitoring and MLOps practices ensure the model's maintenance and continuous improvement after deployment.  
-
-### Monitoring with Prometheus and Grafana:
-- Collect performance metrics (response time, error rate).  
-- Real-time visualization on dashboards.  
-
-### Building an MLOps Pipeline:
-1. **CI/CD**: Continuous integration and deployment with GitHub Actions.  
-2. **Kubernetes**: Container orchestration for scalable deployment.  
-
-#### CI/CD Pipeline:
-```yaml
-name: CI/CD Pipeline
-
-on: [push]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: 3.9
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run tests
-        run: pytest
-
-      - name: Build Docker image
-        run: docker build -t skin-lesion-analyzer .
-```
+## 📈 **7. Monitoring and MLOps**
+Docker is in place. `workflows/ci-cd.yml` is a draft: GitHub only runs workflows from `.github/workflows`. Monitoring (Prometheus, Grafana) and Kubernetes are planned, not implemented yet.
 
 ---
 
